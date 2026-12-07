@@ -113,8 +113,9 @@ for i in range(hm_data.shape[0]):
         q = hm_q[i, j]
         star = "***" if q < 0.001 else ("**" if q < 0.01 else ("*" if q < 0.05 else ""))
         tc = "white" if abs(v) > 1.4 else "#0f172a"
+        val_txt = "0.00" if abs(v) < 0.005 else f"{v:+.2f}"
         ax2.text(
-            j, i, f"{v:+.2f}{star}", ha="center", va="center",
+            j, i, f"{val_txt}{star}", ha="center", va="center",
             fontsize=6.0, color=tc, fontweight="bold" if (star or abs(v) >= 0.6) else "normal",
         )
 
@@ -149,7 +150,7 @@ ddi_map = {
     for r in faers_rows if r["section"] != "disproportionality"
 }
 
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.4, 5.8), gridspec_kw={"width_ratios": [1.08, 1.18]})
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.9), gridspec_kw={"width_ratios": [1.05, 1.22]})
 
 # Panel A: Strictly CLL/MCL/SLL/WM-Stratified ROR (95% CI) across 5 AE clusters & 5 agents
 ae_order = [
@@ -182,7 +183,6 @@ for di, (dkey, dlab, col, mk) in enumerate(drug_specs):
             fmt=mk, color=col, markersize=5.2, elinewidth=1.35, capsize=2.2,
             label=dlab if ai == 0 else None, zorder=3,
         )
-        # Annotate standout signals cleanly
         if (dkey == "ibrutinib" and aekey in ("Atrial_Fibrillation", "Intracranial_Hemorrhage", "Broad_Hemorrhage", "Hypertension")) or \
            (dkey == "zanubrutinib" and aekey in ("Hypertension", "Broad_Hemorrhage")) or \
            (dkey == "pirtobrutinib" and aekey == "Ventricular_Arrhythmia_SCD"):
@@ -204,22 +204,23 @@ ax1.set_title("A. Strictly CLL/MCL/SLL/WM FAERS (N = 115,551)")
 ax1.legend(loc="upper center", ncol=2, fontsize=6.4, frameon=True, framealpha=0.96, edgecolor="#cbd5e1")
 ax1.text(
     0.0, -0.155,
-    "*†Pirtobrutinib raw VA/SCD ROR 2.74 (13 reports) includes 8 cross-manufacturer duplicate reports of 1 Polish sepsis/COVID-19 patient (6 unique patients).",
-    transform=ax1.transAxes, fontsize=6.2, color="#475569", style="italic",
+    "*†Pirtobrutinib raw VA/SCD ROR 2.74 (13 reports) includes 8 probable duplicate filings of 1 Polish sepsis/COVID-19 patient (6 presumed unique; dedup ROR 1.27, p=0.486).",
+    transform=ax1.transAxes, fontsize=6.0, color="#475569", style="italic",
 )
 
-# Panel B: Exact Two-Sided Fisher Real-World DDIs (Cardio-Oncology, Anticoagulants, CYP3A4, Venetoclax)
+# Panel B: Exact Two-Sided Fisher Real-World DDIs (explicitly showing both Global & CLL/MCL AC-excluded CYP3A4 strata)
 ddi_specs = [
-    ("CLL_MCL_Only", "All_BTKi+DOAC",             "All_BTKi_No_AC",           "Intracranial_Hemorrhage", "All BTKi + DOAC vs. No AC (ICH, CLL/MCL)",       "#b91c1c"),
-    ("CLL_MCL_Only", "All_BTKi+DOAC",             "All_BTKi_No_AC",           "Broad_Hemorrhage",        "All BTKi + DOAC vs. No AC (Broad Hem, CLL/MCL)", "#dc2626"),
-    ("CLL_MCL_Only", "All_BTKi+Warfarin",         "All_BTKi+DOAC",            "Intracranial_Hemorrhage", "All BTKi + Warfarin vs. +DOAC (ICH, CLL/MCL)",   "#991b1b"),
-    ("CLL_MCL_Only", "zanubrutinib+DOAC",         "zanubrutinib_No_AC",       "Intracranial_Hemorrhage", "Zanubrutinib + DOAC vs. No AC (ICH, CLL/MCL)",   "#d97706"),
-    ("CLL_MCL_Only", "ibrutinib+DOAC",            "ibrutinib_No_AC",          "Intracranial_Hemorrhage", "Ibrutinib + DOAC vs. No AC (ICH, CLL/MCL)",      "#ea580c"),
-    ("CLL_MCL_Only", "acalabrutinib+DOAC",        "acalabrutinib_No_AC",      "Intracranial_Hemorrhage", "Acalabrutinib + DOAC vs. No AC (ICH, CLL/MCL)",  "#2563eb"),
-    ("Global",       "All_BTKi+CYP3A4_AFib_NoAC", "All_BTKi+NonCYP_BB_NoAC",  "Broad_Hemorrhage",        "BTKi + CYP3A4 AFib vs. Non-CYP BB (No AC, Glob)","#7c3aed"),
-    ("CLL_MCL_Only", "ibrutinib+CYP3A4_AFib",     "ibrutinib+NonCYP_BB",      "Broad_Hemorrhage",        "Ibrutinib + CYP3A4 AFib vs. Non-CYP BB (CLL/MCL)","#6d28d9"),
-    ("CLL_MCL_Only", "BTKi+Venetoclax",           "Venetoclax_No_BTKi",       "Neutropenia_FN",          "BTKi + Venetoclax vs. Ven Alone (Neutrop., CLL)", "#0f766e"),
-    ("CLL_MCL_Only", "BTKi+Venetoclax",           "Venetoclax_No_BTKi",       "Tumor_Lysis_Syndrome",    "BTKi + Venetoclax vs. Ven Alone (TLS, CLL/MCL)", "#0d9488"),
+    ("CLL_MCL_Only", "All_BTKi+DOAC",             "All_BTKi_No_AC",           "Intracranial_Hemorrhage", "All BTKi + DOAC vs. No AC (ICH, CLL/MCL)",         "#b91c1c"),
+    ("CLL_MCL_Only", "All_BTKi+DOAC",             "All_BTKi_No_AC",           "Broad_Hemorrhage",        "All BTKi + DOAC vs. No AC (Broad Hem, CLL/MCL)",   "#dc2626"),
+    ("CLL_MCL_Only", "All_BTKi+Warfarin",         "All_BTKi+DOAC",            "Intracranial_Hemorrhage", "All BTKi + Warfarin vs. +DOAC (ICH, CLL/MCL)",     "#991b1b"),
+    ("CLL_MCL_Only", "zanubrutinib+DOAC",         "zanubrutinib_No_AC",       "Intracranial_Hemorrhage", "Zanubrutinib + DOAC vs. No AC (ICH, CLL/MCL)",     "#d97706"),
+    ("CLL_MCL_Only", "ibrutinib+DOAC",            "ibrutinib_No_AC",          "Intracranial_Hemorrhage", "Ibrutinib + DOAC vs. No AC (ICH, CLL/MCL)",        "#ea580c"),
+    ("CLL_MCL_Only", "acalabrutinib+DOAC",        "acalabrutinib_No_AC",      "Intracranial_Hemorrhage", "Acalabrutinib + DOAC vs. No AC (ICH, CLL/MCL)",    "#2563eb"),
+    ("Global",       "All_BTKi+CYP3A4_AFib_NoAC", "All_BTKi+NonCYP_BB_NoAC",  "Broad_Hemorrhage",        "All BTKi + CYP3A4 vs. Non-CYP BB (No AC, Global)", "#7c3aed"),
+    ("CLL_MCL_Only", "All_BTKi+CYP3A4_AFib_NoAC", "All_BTKi+NonCYP_BB_NoAC",  "Broad_Hemorrhage",        "All BTKi + CYP3A4 vs. Non-CYP BB (No AC, CLL/MCL)","#8b5cf6"),
+    ("CLL_MCL_Only", "ibrutinib+CYP3A4_AFib",     "ibrutinib+NonCYP_BB",      "Broad_Hemorrhage",        "Ibrutinib + CYP3A4 vs. Non-CYP BB (All, CLL/MCL)", "#6d28d9"),
+    ("CLL_MCL_Only", "BTKi+Venetoclax",           "Venetoclax_No_BTKi",       "Neutropenia_FN",          "BTKi + Venetoclax vs. Ven Alone (Neutrop., CLL)",  "#0f766e"),
+    ("CLL_MCL_Only", "BTKi+Venetoclax",           "Venetoclax_No_BTKi",       "Tumor_Lysis_Syndrome",    "BTKi + Venetoclax vs. Ven Alone (TLS, CLL/MCL)",   "#0d9488"),
 ]
 
 yb = np.arange(len(ddi_specs))[::-1]
@@ -233,20 +234,20 @@ for idx, (coh, d1, d2, ae, lab, col) in enumerate(ddi_specs):
     ax2.errorbar(
         orr, yi, xerr=[[max(1e-6, orr - lo)], [max(1e-6, hi - orr)]],
         fmt="o" if pv < 0.05 else "s", color=col,
-        mfc=col if pv < 0.05 else "white", markersize=5.6, elinewidth=1.5, capsize=2.5, zorder=3,
+        mfc=col if pv < 0.05 else "white", markersize=5.4, elinewidth=1.45, capsize=2.4, zorder=3,
     )
-    p_txt = f"p={pv:.1e}" if pv < 0.001 else (f"p={pv:.3f}" if pv < 0.05 else "NS")
-    ax2.text(hi * 1.09, yi, f"OR {orr:.2f} ({p_txt})", va="center", ha="left", fontsize=6.8, color="#1e293b", fontweight="bold" if pv < 0.05 else "normal")
+    p_txt = f"p={pv:.1e}" if pv < 0.001 else (f"p={pv:.3f}" if pv < 0.05 else f"p={pv:.2f} NS")
+    ax2.text(hi * 1.09, yi, f"OR {orr:.2f} ({p_txt})", va="center", ha="left", fontsize=6.6, color="#1e293b", fontweight="bold" if pv < 0.05 else "normal")
 
 ax2.axvline(1.0, color="#334155", ls="--", lw=1.0, zorder=1)
-ax2.axhline(3.5, color="#cbd5e1", lw=0.9, ls=":")
+ax2.axhline(4.5, color="#cbd5e1", lw=0.9, ls=":")
 ax2.axhline(1.5, color="#cbd5e1", lw=0.9, ls=":")
 ax2.set_xscale("log")
-ax2.set_xlim(0.15, 155.0)
+ax2.set_xlim(0.15, 165.0)
 ax2.set_xticks([0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0])
 ax2.set_xticklabels(["0.25", "0.5", "1", "2", "4", "8", "16", "32"])
 ax2.set_yticks(yb)
-ax2.set_yticklabels([x[4] for x in ddi_specs], fontsize=7.3, fontweight="bold")
+ax2.set_yticklabels([x[4] for x in ddi_specs], fontsize=7.0, fontweight="bold")
 ax2.set_xlabel("Two-Sided Fisher's Exact Odds Ratio (OR, 95% CI, log scale)")
 ax2.set_title("B. Real-World Cardio-Oncology, DOAC, CYP3A4 & Venetoclax DDIs")
 
@@ -289,28 +290,28 @@ for pid, lab, col, mk, sz in pdb_styles:
     ys = [p[1] for p in pts]
     ax1.scatter(xs, ys, c=col, marker=mk, s=sz, alpha=0.88, edgecolors="white", linewidths=0.6, label=lab, zorder=4)
 
-# Clean non-overlapping callouts for top proximal lysines
+# Clean non-overlapping callouts completely clear of the 15 A line and neighboring markers
 callouts = [
-    ("9RN5", "K26",  (+0.55, +11.0), "#0f766e"),
-    ("9RN5", "K53",  (-0.55, -22.5), "#0f766e"),
-    ("9T1T", "K53",  (+0.75, +4.0),  "#1d4ed8"),
-    ("9T1T", "K26",  (-0.50, +13.0), "#1d4ed8"),
-    ("9T1T", "K160", (+0.55, +12.5), "#1d4ed8"),
-    ("9RN5", "K52",  (+0.70, +4.5),  "#0f766e"),
-    ("6E4F", "K406", (+0.55, +9.0),  "#b45309"),
-    ("6E4F", "K558", (+0.65, +7.0),  "#b45309"),
-    ("8FLL", "K417", (+0.85, -9.5),  "#dc2626"),
-    ("9T1T", "K71",  (-4.20, -8.5),  "#1d4ed8"),
+    ("9RN5", "K26",  (4.5,  76.0), "left",  "#0f766e"),
+    ("9RN5", "K53",  (4.6,  32.5), "left",  "#0f766e"),
+    ("9T1T", "K53",  (7.8,  56.5), "left",  "#1d4ed8"),
+    ("9T1T", "K26",  (6.2,  95.0), "left",  "#1d4ed8"),
+    ("9T1T", "K160", (9.6,  33.0), "left",  "#1d4ed8"),
+    ("9RN5", "K52",  (14.1, 69.5), "right", "#0f766e"),
+    ("6E4F", "K406", (10.3, 122.0),"center","#b45309"),
+    ("6E4F", "K558", (16.4, 122.0),"left",  "#b45309"),
+    ("8FLL", "K417", (16.2, 32.5), "left",  "#dc2626"),
+    ("9T1T", "K71",  (24.0, 143.0),"left",  "#1d4ed8"),
 ]
-for pid, res, (dx, dy), col in callouts:
+for pid, res, (tx, ty), ha, col in callouts:
     match = [r for r in lys_rows if r["pdb_id"] == pid and r["residue"] == res and r["available_ub_acceptor"] == "True"]
     if not match:
         continue
     x0, y0 = float(match[0]["dist_exit_to_NZ_A"]), float(match[0]["sc_sasa_A2"])
     ax1.annotate(
-        f"{res} ({pid})", xy=(x0, y0), xytext=(x0 + dx, y0 + dy),
+        f"{res} ({pid})", xy=(x0, y0), xytext=(tx, ty), ha=ha,
         fontsize=6.5, fontweight="bold", color=col,
-        arrowprops=dict(arrowstyle="-", color=col, lw=0.65, alpha=0.75),
+        arrowprops=dict(arrowstyle="-", color=col, lw=0.7, alpha=0.8),
         zorder=5,
     )
 
@@ -318,55 +319,55 @@ ax1.set_xlim(3.5, 31.2)
 ax1.set_ylim(28, 200)
 ax1.set_xlabel("Distance from Verified Exit Atom to Surface Lysine NZ (Å)")
 ax1.set_ylabel("Lysine Side-Chain SASA (160-pt Shrake–Rupley, Å²)")
-ax1.set_title("A. PH-Domain vs. Kinase-Domain Available Lysines (1.15–1.96 Å)")
+ax1.set_title("A. Isolated PH-Domain vs. Kinase-Domain Lysines (1.15–1.96 Å)")
 ax1.legend(loc="upper right", fontsize=6.2, frameon=True, framealpha=0.96, edgecolor="#cbd5e1")
 
-# Panel B: RDKit Exact TPSA vs. Crippen cLogP Physicochemical Space
+# Panel B: RDKit Exact TPSA vs. Crippen cLogP Physicochemical Space (in-silico prioritization only; no oral-efficacy claim)
 rect = mpatches.FancyBboxPatch(
-    (2.0, 132.0), 3.0, 64.0, boxstyle="round,pad=0.08",
+    (2.0, 134.0), 3.0, 62.0, boxstyle="round,pad=0.08",
     facecolor="#ecfdf5", edgecolor="#10b981", lw=1.2, ls="--", zorder=0,
 )
 ax2.add_patch(rect)
-ax2.text(2.12, 136.0, "Compact Low-cLogP bRo5\nOral PROTAC Target Zone", fontsize=6.9, color="#047857", fontweight="bold", va="bottom")
+ax2.text(2.12, 138.0, "Compact Lower-cLogP bRo5\nIn-Silico Priority Zone", fontsize=6.8, color="#047857", fontweight="bold", va="bottom")
 
 series_style = {
-    "Ref Crystal (PH-Domain)":         ("#0f766e", "s", 60, "2026 PH-Domain Crystal Leads"),
-    "Ref Clinical (FDA)":              ("#64748b", "o", 54, "Clinical BTK Inhibitors (FDA/Ph3)"),
-    "Ref Clinical (Ph3)":              ("#64748b", "o", 54, None),
-    "Series 1 (PH-Domain Pan-Mutant)": ("#1d4ed8", "*", 155, "Series 1: PH-Domain Pan-Mutant PROTACs"),
-    "Series 2 (Pirtobrutinib Kinase)": ("#dc2626", "^", 76, "Series 2: Pirtobrutinib Kinase Controls"),
-    "Series 3 (Nemtabrutinib Kinase)": ("#d97706", "D", 66, "Series 3: Nemtabrutinib Kinase Controls"),
+    "Ref Crystal (PH-Domain)":          ("#0f766e", "s", 60, "2026 PH-Domain 4-Oxo Leads"),
+    "Ref Clinical (FDA)":               ("#64748b", "o", 54, "Clinical BTK Inhibitors (FDA/Ph3)"),
+    "Ref Clinical (Ph3)":               ("#64748b", "o", 54, None),
+    "Series 1 (PH-Domain Orthogonal)":  ("#1d4ed8", "*", 155, "Series 1: 4-Oxo PH-Domain PROTACs"),
+    "Series 2 (Pirtobrutinib Kinase)":  ("#dc2626", "^", 76, "Series 2: Pirtobrutinib Kinase Controls"),
+    "Series 3 (Nemtabrutinib Kinase)":  ("#d97706", "D", 66, "Series 3: Nemtabrutinib Kinase Controls"),
 }
 seen_leg = set()
-label_offsets = {
-    "PH Lead 9T1T (Ref, A1JS0)":    (-0.20, +13.0),
-    "PH Lead 9RN5 (Ref, A1JR3)":    (-1.10, +8.0),
-    "Pirtobrutinib (Ref, 8FLL)":    (+0.18, -3.5),
-    "Nemtabrutinib (Ref, 6E4F)":    (+0.18, +4.0),
-    "Zanubrutinib (Oral Ref)":      (+0.38, -5.0),
-    "Acalabrutinib (Oral Ref)":     (-1.05, -7.5),
-    "Ibrutinib (Oral Ref)":         (-0.92, -10.5),
-    "BTK-PROTAC-1 (PH-9T1T-CRBN)":  (+0.16, -7.5),
-    "BTK-PROTAC-2 (PH-9RN5-VHL)":   (-0.52, -14.5),
-    "BTK-PROTAC-3 (Pirto-CRBN)":    (+0.15, +2.0),
-    "BTK-PROTAC-4 (Pirto-VHL)":     (+0.15, +3.0),
-    "BTK-PROTAC-5 (Nemta-CRBN)":    (-0.62, +14.0),
-    "BTK-PROTAC-6 (Nemta-VHL)":     (-1.50, +8.0),
+label_pos = {
+    "PH Lead 9T1T (4-oxo, A1JS0)":    (4.55, 67.0, "left"),
+    "PH Lead 9RN5 (4-oxo, A1JR3)":    (3.38, 63.0, "right"),
+    "Pirtobrutinib (Ref, 8FLL)":      (3.62, 124.0, "left"),
+    "Nemtabrutinib (Ref, 6E4F)":      (4.82, 111.5, "left"),
+    "Zanubrutinib (Oral Ref)":        (4.62, 98.5, "left"),
+    "Acalabrutinib (Oral Ref)":       (2.20, 114.0, "left"),
+    "Ibrutinib (Oral Ref)":           (3.15, 92.5, "left"),
+    "BTK-PROTAC-1 (PH-9T1T-CRBN)":    (2.12, 174.5, "left"),
+    "BTK-PROTAC-2 (PH-9RN5-VHL)":     (5.32, 166.5, "left"),
+    "BTK-PROTAC-3 (Pirto-CRBN)":      (2.72, 226.0, "left"),
+    "BTK-PROTAC-4 (Pirto-VHL)":       (4.85, 248.0, "left"),
+    "BTK-PROTAC-5 (Nemta-CRBN)":      (4.65, 206.0, "center"),
+    "BTK-PROTAC-6 (Nemta-VHL)":       (6.30, 224.0, "right"),
 }
 short_names = {
-    "PH Lead 9T1T (Ref, A1JS0)":   "9T1T (A1JS0)",
-    "PH Lead 9RN5 (Ref, A1JR3)":   "9RN5 (A1JR3)",
-    "Pirtobrutinib (Ref, 8FLL)":   "Pirtobrutinib",
-    "Nemtabrutinib (Ref, 6E4F)":   "Nemtabrutinib",
-    "Zanubrutinib (Oral Ref)":     "Zanubrutinib",
-    "Acalabrutinib (Oral Ref)":    "Acalabrutinib",
-    "Ibrutinib (Oral Ref)":        "Ibrutinib",
-    "BTK-PROTAC-1 (PH-9T1T-CRBN)": "PROTAC-1 (PH-CRBN, 754 Da)",
-    "BTK-PROTAC-2 (PH-9RN5-VHL)":  "PROTAC-2 (PH-VHL, 828 Da)",
-    "BTK-PROTAC-3 (Pirto-CRBN)":   "PROTAC-3 (Pirto-CRBN)",
-    "BTK-PROTAC-4 (Pirto-VHL)":    "PROTAC-4 (Pirto-VHL)",
-    "BTK-PROTAC-5 (Nemta-CRBN)":   "PROTAC-5 (Nemta-CRBN)",
-    "BTK-PROTAC-6 (Nemta-VHL)":    "PROTAC-6 (Nemta-VHL)",
+    "PH Lead 9T1T (4-oxo, A1JS0)":  "9T1T (4-oxo)",
+    "PH Lead 9RN5 (4-oxo, A1JR3)":  "9RN5 (4-oxo)",
+    "Pirtobrutinib (Ref, 8FLL)":    "Pirtobrutinib",
+    "Nemtabrutinib (Ref, 6E4F)":    "Nemtabrutinib",
+    "Zanubrutinib (Oral Ref)":      "Zanubrutinib",
+    "Acalabrutinib (Oral Ref)":     "Acalabrutinib",
+    "Ibrutinib (Oral Ref)":         "Ibrutinib",
+    "BTK-PROTAC-1 (PH-9T1T-CRBN)":  "PROTAC-1 (PH-CRBN, 768 Da)",
+    "BTK-PROTAC-2 (PH-9RN5-VHL)":   "PROTAC-2 (PH-VHL, 842 Da)",
+    "BTK-PROTAC-3 (Pirto-CRBN)":    "PROTAC-3 (Pirto-CRBN)",
+    "BTK-PROTAC-4 (Pirto-VHL)":     "PROTAC-4 (Pirto-VHL)",
+    "BTK-PROTAC-5 (Nemta-CRBN)":    "PROTAC-5 (Nemta-CRBN)",
+    "BTK-PROTAC-6 (Nemta-VHL)":     "PROTAC-6 (Nemta-VHL)",
 }
 
 for r in protac_rows:
@@ -379,13 +380,14 @@ for r in protac_rows:
         seen_leg.add(use_leg)
     ax2.scatter(x, y_val, c=col, marker=mk, s=sz, edgecolors="white", linewidths=0.6, label=use_leg, zorder=4)
     nm = r["name"]
-    dx, dy = label_offsets[nm]
+    tx, ty, ha = label_pos[nm]
+    dist_l = ((tx - x) ** 2 + ((ty - y_val) / 40.0) ** 2) ** 0.5
     ax2.annotate(
-        short_names[nm], xy=(x, y_val), xytext=(x + dx, y_val + dy),
-        fontsize=6.5 if "PROTAC" in nm else 6.2,
+        short_names[nm], xy=(x, y_val), xytext=(tx, ty), ha=ha,
+        fontsize=6.4 if "PROTAC" in nm else 6.2,
         fontweight="bold" if "Series 1" in ser else "normal",
         color="#1e3a8a" if "Series 1" in ser else "#1e293b",
-        arrowprops=dict(arrowstyle="-", color="#94a3b8", lw=0.55) if (abs(dx) > 0.3 or abs(dy) > 9) else None,
+        arrowprops=dict(arrowstyle="-", color="#94a3b8", lw=0.6) if dist_l > 0.25 else None,
         zorder=5,
     )
 
@@ -393,8 +395,8 @@ ax2.set_xlim(1.8, 7.35)
 ax2.set_ylim(32, 266)
 ax2.set_xlabel("Crippen cLogP (RDKit)")
 ax2.set_ylabel("Topological Polar Surface Area (TPSA, Å²)")
-ax2.set_title("B. RDKit Physicochemical Space (All 6 PROTACs BasN = 0)")
-ax2.legend(loc="lower right", fontsize=6.4, frameon=True, framealpha=0.95, edgecolor="#cbd5e1")
+ax2.set_title("B. RDKit In-Silico Physicochemical Space (All 6 PROTACs BasN = 0)")
+ax2.legend(loc="lower right", fontsize=6.3, frameon=True, framealpha=0.95, edgecolor="#cbd5e1")
 
 plt.tight_layout()
 fig3_p = FIG_DIR / "Figure3_BTK_3D_PH_Domain_and_Degrader_Map.png"

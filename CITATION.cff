@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, dataset, or preprint, please cite it as below."
-title: "Verified AI Target-Triage of Bruton's Tyrosine Kinase (BTK): Multi-Cohort CLL/MCL/MZL Transcriptomic Auditing, Stratified Cardio-Oncology and Anticoagulant Pharmacovigilance, and Domain-Orthogonal PH-Domain Pan-Mutant PROTAC Design"
+title: "Verified AI Target-Triage of Bruton's Tyrosine Kinase (BTK): Multi-Cohort CLL/MCL/MZL Transcriptomic Auditing, Stratified Cardio-Oncology and Anticoagulant Pharmacovigilance, and Domain-Orthogonal PH-Domain PROTAC Blueprint"
 type: software
 authors:
   - family-names: "Bailey"

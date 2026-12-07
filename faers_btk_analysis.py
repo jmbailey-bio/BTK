@@ -201,14 +201,19 @@ def fetch_json(url: str, retries: int = 5):
     raise RuntimeError(f"OpenFDA request failed after {retries} attempts for {url}: {last_err}")
 
 
+def _extract_valid_total(d: object, context: str) -> int:
+    meta_res = d.get("meta", {}).get("results") if isinstance(d, dict) else None
+    tot = meta_res.get("total") if isinstance(meta_res, dict) else None
+    if isinstance(tot, bool) or not isinstance(tot, int) or tot < 0:
+        raise RuntimeError(f"Invalid OpenFDA total ({tot!r}) for {context}: {str(d)[:200]}")
+    return tot
+
+
 def faers_count(search_q: str) -> int:
     url = f"{API_EVENT}?search={urllib.parse.quote(search_q)}&limit=1"
     d = fetch_json(url)
     time.sleep(0.16)
-    meta_res = d.get("meta", {}).get("results") if isinstance(d, dict) else None
-    if not isinstance(meta_res, dict) or not isinstance(meta_res.get("total"), int):
-        raise RuntimeError(f"Invalid OpenFDA count response (missing meta.results.total) for {search_q}: {str(d)[:200]}")
-    return int(meta_res["total"])
+    return _extract_valid_total(d, search_q)
 
 
 def ae_expr(pts: list[str]) -> str:
@@ -253,10 +258,7 @@ def run_cohort(cohort_name: str, stratum_q: str | None) -> list[dict]:
         n_total = faers_count(stratum_q)
     else:
         d0 = fetch_json(f"{API_EVENT}?limit=1")
-        meta_res = d0.get("meta", {}).get("results") if isinstance(d0, dict) else None
-        if not isinstance(meta_res, dict) or not isinstance(meta_res.get("total"), int):
-            raise RuntimeError("Missing meta.results.total on global FAERS count")
-        n_total = int(meta_res["total"])
+        n_total = _extract_valid_total(d0, "global_faers_total")
     print(f"\n=== Cohort: {cohort_name} (N = {n_total:,}) ===")
 
     ae_totals = {}
@@ -383,10 +385,7 @@ def audit_case_level(drug_name: str, drug_q: str, ae_name: str, max_pages: int =
         url = f"{API_EVENT}?search={urllib.parse.quote(q)}&limit=100&skip={skip}"
         d = fetch_json(url)
         time.sleep(0.16)
-        meta_res = d.get("meta", {}).get("results") if isinstance(d, dict) else None
-        if not isinstance(meta_res, dict) or not isinstance(meta_res.get("total"), int):
-            raise RuntimeError(f"Invalid OpenFDA pagination response for {url}: {str(d)[:200]}")
-        total_reported = int(meta_res["total"])
+        total_reported = _extract_valid_total(d, url)
         res = d.get("results")
         if total_reported == 0:
             break
@@ -541,7 +540,9 @@ def fetch_full_fda_labels():
                 "set_id": rec.get("set_id"),
                 "indications_and_usage": rec.get("indications_and_usage", []),
                 "dosage_and_administration": rec.get("dosage_and_administration", []),
+                "contraindications": rec.get("contraindications", []),
                 "warnings_and_cautions": rec.get("warnings_and_cautions", []),
+                "adverse_reactions": rec.get("adverse_reactions", []),
                 "drug_interactions": rec.get("drug_interactions", []),
                 "boxed_warning": rec.get("boxed_warning", []),
             })
@@ -712,9 +713,21 @@ def audit_pirto_forensics():
         )
         if is_pl_cluster:
             poland_dup_ids.append(rid)
-        va_cases.append({"safetyreportid": rid, "country": ctry, "receiptdate": rec.get("receiptdate"),
-                         "death": str(rec.get("seriousnessdeath")) == "1", "is_poland_duplicate_cluster": is_pl_cluster,
-                         "pts": pts[:8], "drugs": drugs[:6]})
+        pat = rec.get("patient", {}) or {}
+        sender = (rec.get("sender") or {}).get("senderorganization")
+        va_cases.append({
+            "safetyreportid": rid,
+            "country": ctry,
+            "receiptdate": rec.get("receiptdate"),
+            "senderorganization": sender,
+            "patient_age": pat.get("patientonsetage"),
+            "patient_age_unit": pat.get("patientonsetageunit"),
+            "patient_sex": pat.get("patientsex"),
+            "death": str(rec.get("seriousnessdeath")) == "1",
+            "is_poland_duplicate_cluster": is_pl_cluster,
+            "pts": pts,
+            "drugs": drugs,
+        })
 
     q_tls = f'({DRUGS[0][1]} AND patient.drug.drugcharacterization:1) AND ({ae_expr(AE_CLUSTERS["Tumor_Lysis_Syndrome"])})'
     d_tls = fetch_json(f"{API_EVENT}?search={urllib.parse.quote(q_tls)}&limit=100")
