@@ -2,6 +2,7 @@
 
 **Author:** Jacob M. Bailey, Independent Researcher (`jacob.michael.bailey@gmail.com`)  
 **ORCID:** [0009-0000-6433-5772](https://orcid.org/0009-0000-6433-5772)  
+**Preprint DOI:** [10.5281/zenodo.24913422](https://doi.org/10.5281/zenodo.24913422)  
 **Code & Reproducible Data Repository:** [https://github.com/jmbailey-bio/BTK](https://github.com/jmbailey-bio/BTK)  
 **Date:** December 6, 2026  
 **Keywords:** BTK, chronic lymphocytic leukemia, mantle cell lymphoma, pirtobrutinib, zanubrutinib, acalabrutinib, ibrutinib, A428D resistance, L528W, cardio-oncology, DOAC drug–drug interactions, OpenFDA FAERS, pleckstrin homology domain, PROTAC, CellGemma, Broad DepMap

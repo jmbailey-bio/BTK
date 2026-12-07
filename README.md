@@ -1,7 +1,10 @@
 # BTK Verified AI Target-Triage
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24913422.svg)](https://doi.org/10.5281/zenodo.24913422)
+
 **Author:** Jacob M. Bailey, Independent Researcher (`jacob.michael.bailey@gmail.com`)  
 **ORCID:** [0009-0000-6433-5772](https://orcid.org/0009-0000-6433-5772)  
+**Preprint DOI:** [10.5281/zenodo.24913422](https://doi.org/10.5281/zenodo.24913422)  
 **Preprint PDF:** [`BTK_Verified_AI_Target_Triage_Preprint.pdf`](BTK_Verified_AI_Target_Triage_Preprint.pdf)  
 **Preprint Markdown:** [`BTK_Verified_AI_Target_Triage_Preprint.md`](BTK_Verified_AI_Target_Triage_Preprint.md)
 
