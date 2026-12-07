@@ -699,9 +699,13 @@ def audit_pirto_forensics():
     """Verify cross-manufacturer Poland duplicate-patient cluster in pirtobrutinib cardiac arrest and venetoclax/obinutuzumab co-prescribing in TLS."""
     q_va = f'({DRUGS[0][1]} AND patient.drug.drugcharacterization:1) AND ({ae_expr(AE_CLUSTERS["Ventricular_Arrhythmia_SCD"])})'
     d_va = fetch_json(f"{API_EVENT}?search={urllib.parse.quote(q_va)}&limit=100")
+    tot_va = _extract_valid_total(d_va, "pirto_forensic_va")
+    va_res = d_va.get("results") or []
+    if tot_va > 0 and not va_res:
+        raise RuntimeError(f"OpenFDA returned total={tot_va} but empty results for pirto_forensic_va")
     va_cases = []
     poland_dup_ids = []
-    for rec in d_va.get("results") or []:
+    for rec in va_res:
         rid = rec.get("safetyreportid")
         ctry = (rec.get("occurcountry") or "UNSPECIFIED").upper()
         pts = sorted({(x.get("reactionmeddrapt") or "").upper() for x in rec.get("patient", {}).get("reaction", [])})
@@ -731,7 +735,10 @@ def audit_pirto_forensics():
 
     q_tls = f'({DRUGS[0][1]} AND patient.drug.drugcharacterization:1) AND ({ae_expr(AE_CLUSTERS["Tumor_Lysis_Syndrome"])})'
     d_tls = fetch_json(f"{API_EVENT}?search={urllib.parse.quote(q_tls)}&limit=100")
+    tot_tls = _extract_valid_total(d_tls, "pirto_forensic_tls")
     tls_res = d_tls.get("results") or []
+    if tot_tls > 0 and not tls_res:
+        raise RuntimeError(f"OpenFDA returned total={tot_tls} but empty results for pirto_forensic_tls")
     n_ven, n_obi, n_either, n_neither = 0, 0, 0, 0
     for rec in tls_res:
         blob = " ".join(

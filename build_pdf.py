@@ -41,7 +41,7 @@ FIGURE_CAPTIONS = {
         "(A) Strictly CLL/MCL/SLL/WM-stratified (N = 115,551) report-level suspect ROR (95% CI, log scale) showing ibrutinib "
         "leading atrial fibrillation (5.59%, ROR 3.85), hypertension (3.12%, ROR 2.37), pure ICH (8-term CNS composite: 1.45%, "
         "ROR 3.42), and broad hemorrhage (19-term composite: 7.48%, ROR 3.66); zanubrutinib matching ibrutinib's hypertension "
-        "signal (2.98%, ROR 1.39; tabulated in Sep 2026 Brukinsa §6.1 ALPINE Table 13 [19%/13%] and §5.5, without a standalone "
+        "signal (2.98%, ROR 1.39; tabulated in Sep 2026 Brukinsa §6.1 ALPINE Table 13 [19%/13%] and listed as an arrhythmia risk factor in §5.5, without a standalone "
         "§5 Hypertension Warning); and pirtobrutinib's raw VA/SCD ROR 2.74† driven by 8 probable duplicate filings of 1 Polish "
         "COVID-19/sepsis patient (6 presumed unique cases; deduplicated ROR 1.27, p = 0.486). (B) Exact two-sided Fisher DDIs "
         "(10 strictly CLL/MCL/SLL/WM bars plus the Global AC-excluded CYP3A4 AFib vs. Non-CYP BB bar [OR 1.72, p = 0.024] shown "

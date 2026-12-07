@@ -188,9 +188,49 @@ def verify_protac_exit_atom(
 
     ref_g = cif_ligand_graph(pid, ccd, pri_ch, ex_chs)
     if ref_g is None:
-        # Graceful fallback when ignored .cache/pdb/ is absent: verify full free-drug warhead embedding
-        warhead_mol = Chem.MolFromSmiles(ref_warhead_smi)
-        assert mol.HasSubstructMatch(warhead_mol), f"Warhead {pid}/{ccd} not embedded in PROTAC (fallback check)"
+        # Clean-checkout regioisomer-strict fallback when ignored .cache/pdb/ is absent:
+        # verify the embedded free-drug warhead's ONLY external heavy-atom attachment is strictly at the mapped exit atom.
+        mapped_warheads = {
+            ("9T1T", "C4"): "O=C(O)c1[cH:1]oc2c1C(=O)C[C@H](c1c(Cl)cccc1Br)C2",
+            ("9RN5", "C3"): "O=C(O)c1[cH:1]oc2c1C(=O)C[C@H](c1cc(Br)cs1)C2",
+            ("8FLL", "C28"): "COc1ccc(F)cc1C(=O)NCc1ccc(-c2nn([C@@H]([CH3:1])C(F)(F)F)c(N)c2C(N)=O)cc1",
+            ("6E4F", "O"): "O=C(c1ccc(Oc2ccccc2)cc1Cl)c1c[nH]c2ncnc(N[C@@H]3CC[C@@H](C[OH:1])OC3)c12",
+        }
+        mapped_smi = mapped_warheads.get((pid, expected_exit))
+        assert mapped_smi is not None, f"Missing fallback exit mapping for {pid}/{expected_exit}"
+        rw_q = Chem.RWMol(Chem.MolFromSmiles(mapped_smi))
+        exit_q_idx = None
+        for a in rw_q.GetAtoms():
+            if a.GetAtomMapNum() == 1:
+                exit_q_idx = a.GetIdx()
+                a.SetAtomMapNum(0)
+                a.SetNoImplicit(False)
+                a.SetNumExplicitHs(0)
+                a.SetNumRadicalElectrons(0)
+        assert exit_q_idx is not None, f"Exit atom map missing in fallback query for {pid}/{expected_exit}"
+        warhead_q = rw_q.GetMol()
+        warhead_q.UpdatePropertyCache(strict=False)
+        Chem.SanitizeMol(warhead_q)
+        matches = mol.GetSubstructMatches(warhead_q)
+        assert matches, f"Warhead {pid}/{ccd} not embedded in PROTAC (fallback check)"
+        valid = False
+        best_ext = None
+        for match in matches:
+            mset = set(match)
+            ext_q_indices = set()
+            for q_i, p_i in enumerate(match):
+                for nb in mol.GetAtomWithIdx(p_i).GetNeighbors():
+                    if nb.GetIdx() not in mset:
+                        ext_q_indices.add(q_i)
+            if best_ext is None or len(ext_q_indices) < len(best_ext):
+                best_ext = ext_q_indices
+            if ext_q_indices == {exit_q_idx}:
+                valid = True
+                break
+        assert valid, (
+            f"Regioisomer/exit-atom mismatch for {pid}/{ccd} (fallback check): "
+            f"linker attaches at warhead atom indices {best_ext}, expected {{{exit_q_idx}}} ({expected_exit})"
+        )
         return expected_exit
 
     pmol_single = _to_single_bond_graph(mol)
