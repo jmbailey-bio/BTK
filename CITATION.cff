@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software, dataset, or preprint, please cite it as below."
+title: "Verified AI Target-Triage of Bruton's Tyrosine Kinase (BTK): Multi-Cohort CLL/MCL/MZL Transcriptomic Auditing, Stratified Cardio-Oncology and Anticoagulant Pharmacovigilance, and Domain-Orthogonal PH-Domain Pan-Mutant PROTAC Design"
+type: software
+authors:
+  - family-names: "Bailey"
+    given-names: "Jacob M."
+    affiliation: "Independent Researcher"
+    email: "jacob.michael.bailey@gmail.com"
+    orcid: "https://orcid.org/0009-0000-6433-5772"
+date-released: "2026-12-06"
+version: "1.0.0"
+license: "MIT"
+repository-code: "https://github.com/jmbailey-bio/BTK"
+keywords:
+  - BTK
+  - chronic lymphocytic leukemia
+  - mantle cell lymphoma
+  - pirtobrutinib
+  - zanubrutinib
+  - acalabrutinib
+  - ibrutinib
+  - A428D resistance
+  - cardio-oncology
+  - OpenFDA FAERS
+  - pleckstrin homology domain
+  - PROTAC
