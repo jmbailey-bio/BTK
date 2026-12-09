@@ -1,5 +1,7 @@
 # BTK Verified AI Target-Triage
 
+Not yet passed internal AI review.
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24913422.svg)](https://doi.org/10.5281/zenodo.24913422)
 
 **Author:** Jacob M. Bailey, Independent Researcher (`jacob.michael.bailey@gmail.com`)  
