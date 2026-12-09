@@ -1,4 +1,4 @@
-# BTK Verified AI Target-Triage
+# BTK AI Target-Triage
 
 Not yet passed internal AI review.
 
@@ -12,7 +12,7 @@ Not yet passed internal AI review.
 
 ## Overview
 
-End-to-end, fully reproducible multi-modal translational oncology audit of **Bruton's Tyrosine Kinase (`BTK`, `ENSG00000010671`, UniProt `Q06187`)** spanning CLL, MCL, MZL, and ABC-DLBCL across five empirical pillars:
+End-to-end multi-modal translational oncology audit of **Bruton's Tyrosine Kinase (`BTK`, `ENSG00000010671`, UniProt `Q06187`)** spanning CLL, MCL, MZL, and ABC-DLBCL across five empirical pillars:
 
 1. **Broad DepMap CRISPR Essentiality (`depmap_btk_analysis.py` → `depmap_btk_codependencies.csv`):** Across `N = 1,208` pan-cancer lines (`N = 56` Mature B-Cell Neoplasms; `N = 8` BTK-dependent led by `KARPAS 1718` `-1.616`), BTK tracks proximal BCR-signalosome co-dependencies (`CD79B` `r = +0.552`, `CD79A` `+0.547`, `SYK` `+0.462`, `PAX5` `+0.447`, `PLCG2` `+0.425`), while lineage and outlier sensitivity audits disclose `≥17/56` multiple myeloma lines, `0/8` CLL BTK-dependent lines, and 2-line outlier leverage (`KARPAS 1718`/`RI-1`) behind `CARD11` (`+0.552 → -0.006`) and `BCL10` (`+0.549 → -0.023`).
 2. **Four-Cohort Human B-Cell Malignancy RNA-Seq Audit (`geo_btk_audit.py` → `geo_btk_audit_results.csv`, `N = 199`):** Audits all nine `CellGemma` (`cellgemma-e4b-MLX-8bit`) perturbation runs against primary human CLL in vivo LN & PBMC (`GSE136634`, `n = 124`), Dec 2026 MZL/MCL zanubrutinib vs. `BGB-16673` (`tacabrutideg`) PROTAC (`GSE312595`, `n = 18`), Sep 2026 `TMD8` ABC-DLBCL acalabrutinib + capivasertib (`GSE344915`, `n = 45`), and Sep 2026 MCL `SMARCA2`-knockdown (`GSE326347`, `n = 12`). Exposes `-CXCR4` (`8/9` runs; `8/8` BTK/BCL2-axis runs), `+CCL3`, and `-SYK`/`-BTG2` sign inversions while confirming primary CLL NF-κB/`MYC` collapse and `MCL1` erosion alongside unchanged `BCL2` (`-0.04` to `+0.02`).
